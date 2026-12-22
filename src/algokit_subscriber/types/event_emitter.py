@@ -24,10 +24,11 @@ class EventEmitter:
         Emits an event to all listeners registered for the event name.
         """
         if event_name in self._listeners:
-            for listener in self._listeners[event_name]:
+            for listener in list(self._listeners[event_name]):
                 listener(event, event_name)
-                if event_name in self._one_time_listeners:
-                    self._listeners[event_name].remove(listener)
+                if event_name in self._one_time_listeners and listener in self._one_time_listeners[event_name]:
+                    if listener in self._listeners[event_name]:
+                        self._listeners[event_name].remove(listener)
                     self._one_time_listeners[event_name].remove(listener)
 
     def on(self, event_name: str, listener: EventListener) -> "EventEmitter":
@@ -55,10 +56,10 @@ class EventEmitter:
         """
         Removes a listener for the given event name.
         """
-        if event_name in self._listeners:
+        if event_name in self._listeners and listener in self._listeners[event_name]:
             self._listeners[event_name].remove(listener)
 
-        if event_name in self._one_time_listeners:
+        if event_name in self._one_time_listeners and listener in self._one_time_listeners[event_name]:
             self._one_time_listeners[event_name].remove(listener)
 
         return self
